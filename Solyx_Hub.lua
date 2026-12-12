@@ -35,18 +35,17 @@ game:GetService("ReplicatedStorage").RE["1RPNam1eTex1t"]:FireServer(unpack({
     "[ Solyx Hub User ]",
 }))
 
--- Cor da Bio — VERMELHO
+-- Cor da Bio — LARANJA
 game:GetService("ReplicatedStorage").RE["1RPNam1eColo1r"]:FireServer(unpack({
     "PickingRPBioColor",
-    Color3.new(1, 0, 0) -- Vermelho
+    Color3.fromRGB(255, 128, 0) -- Laranja
 }))
 
--- Cor do Nome — PRETO
+-- Cor do Nome — AMARELO
 game:GetService("ReplicatedStorage").RE["1RPNam1eColo1r"]:FireServer(unpack({
     "PickingRPNameColor",
-    Color3.new(0, 0, 0) -- Preto
+    Color3.fromRGB(255, 255, 0) -- Amarelo
 }))
-
 
 local redzlib = loadstring(game:HttpGet("https://raw.githubusercontent.com/92373839838383388273/Qoiqnmbzxbjswooa282873289192-2-k8-kakns-8-9---82873832938u/refs/heads/main/ScarletHub_Library_NOVA.lua"))()
 
@@ -10798,11 +10797,21 @@ task.delay(5, function()
 end)
 
 
--- Aba PAINEL ADMIN removida conforme solicitado.
+--Tags
 
+local Players = Players or game:GetService("Players")
 
+local function safeTrackConnection(conn)
+    if type(trackConnection) == "function" then
+        trackConnection(conn)
+    end
+end
 
--- tags 
+local function safeTrackThread(thread)
+    if type(trackThread) == "function" then
+        trackThread(thread)
+    end
+end
 
 -- ========================================
 -- SISTEMA DE WHITELIST E TAGS
@@ -10811,7 +10820,7 @@ getgenv().KitKatConfig = {
     -- Se true, qualquer um usa o painel
     IgnorarWhitelist = false,
 
-    -- Opcional. Formato do arquivo remoto:  return { "nome1", "nome2" }
+    -- Opcional. Formato do arquivo remoto: return { "nome1", "nome2" }
     AuthorizedPlayersURL = "",
 
     SpecialTags = {
@@ -10828,7 +10837,7 @@ local AuthorizedPlayersList = {}
 local WhitelistLocal = {
     "surf_2261",
     "Hey_zPUDIM",
-    "ruy_0068",
+    "slasonkkkj",
 }
 
 for _, nome in ipairs(WhitelistLocal) do
@@ -10882,8 +10891,16 @@ local function RemovePlayerTag(playerName)
 end
 
 -- ========================================
--- TAG SOLYX HUB (foto + nome + cargo)
+-- TAG PÍLULA LARANJA & AMARELO (AVATAR + LED + FOGO + LOGO)
 -- ========================================
+local FIRE_BG_ASSET = "rbxassetid://87901757745287"
+local LOGO_ICON_ASSET = "rbxassetid://110222079411515"
+
+local ORANGE_MAIN = Color3.fromRGB(255, 120, 0)
+local AMBER_LED = Color3.fromRGB(255, 175, 15)
+local YELLOW_BRIGHT = Color3.fromRGB(255, 235, 65)
+local AMBER_DARK = Color3.fromRGB(115, 30, 0)
+
 local function CreatePlayerTag(playerName, tagText)
     local player = Players:FindFirstChild(playerName)
     if not player or not player.Character then return end
@@ -10893,97 +10910,192 @@ local function CreatePlayerTag(playerName, tagText)
 
     local TweenService = game:GetService("TweenService")
     local TextService = game:GetService("TextService")
-    local RED = Color3.fromRGB(255, 0, 0)
 
     local billboardGui = Instance.new("BillboardGui")
     billboardGui.Name = "VortexTag"
     billboardGui.Adornee = head
-    billboardGui.Size = UDim2.new(0, 220, 0, 100)
+    billboardGui.Size = UDim2.new(0, 270, 0, 128)
     billboardGui.AlwaysOnTop = true
-    billboardGui.StudsOffset = Vector3.new(0, 3, 0)
+    billboardGui.StudsOffset = Vector3.new(0, 3.6, 0)
     billboardGui.MaxDistance = 120
     billboardGui.Parent = head
 
-    -- brilho pulsando atrás da foto
-    local glow = Instance.new("Frame", billboardGui)
-    glow.Size = UDim2.new(0, 60, 0, 60)
-    glow.Position = UDim2.new(0.5, -30, 0, -1)
-    glow.BackgroundColor3 = RED
-    glow.BackgroundTransparency = 0.8
-    glow.BorderSizePixel = 0
-    Instance.new("UICorner", glow).CornerRadius = UDim.new(1, 0)
+    -- Brilho LED atrás do avatar
+    local avatarSize = 42
+    local avatarGlow = Instance.new("Frame", billboardGui)
+    avatarGlow.Size = UDim2.new(0, avatarSize + 12, 0, avatarSize + 12)
+    avatarGlow.Position = UDim2.new(0.5, -(avatarSize + 12) / 2, 0, -2)
+    avatarGlow.BackgroundColor3 = AMBER_LED
+    avatarGlow.BackgroundTransparency = 0.72
+    avatarGlow.BorderSizePixel = 0
+    Instance.new("UICorner", avatarGlow).CornerRadius = UDim.new(0, (avatarSize + 12) / 2)
 
-    -- foto de perfil do jogador (redonda, com anel vermelho)
-    local icon = Instance.new("ImageLabel", billboardGui)
-    icon.Size = UDim2.new(0, 46, 0, 46)
-    icon.Position = UDim2.new(0.5, -23, 0, 6)
-    icon.BackgroundColor3 = Color3.fromRGB(10, 0, 0)
-    icon.BorderSizePixel = 0
-    icon.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(player.UserId) .. "&w=150&h=150"
-    icon.ScaleType = Enum.ScaleType.Crop
-    Instance.new("UICorner", icon).CornerRadius = UDim.new(1, 0)
+    -- Personagem / Avatar acima do nome
+    local avatarIcon = Instance.new("ImageLabel", billboardGui)
+    avatarIcon.Size = UDim2.new(0, avatarSize, 0, avatarSize)
+    avatarIcon.Position = UDim2.new(0.5, -avatarSize / 2, 0, 4)
+    avatarIcon.BackgroundColor3 = Color3.fromRGB(22, 9, 0)
+    avatarIcon.BorderSizePixel = 0
+    avatarIcon.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(player.UserId) .. "&w=150&h=150"
+    avatarIcon.ScaleType = Enum.ScaleType.Crop
+    Instance.new("UICorner", avatarIcon).CornerRadius = UDim.new(0, avatarSize / 2)
 
-    local iconStroke = Instance.new("UIStroke", icon)
-    iconStroke.Color = RED
-    iconStroke.Thickness = 2.5
-    iconStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    local avatarStroke = Instance.new("UIStroke", avatarIcon)
+    avatarStroke.Thickness = 2.2
+    avatarStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
-    -- nome do jogador (troque DisplayName por Name se preferir o @)
-    local nameLabel = Instance.new("TextLabel", billboardGui)
-    nameLabel.Size = UDim2.new(1, 0, 0, 16)
-    nameLabel.Position = UDim2.new(0, 0, 0, 55)
-    nameLabel.BackgroundTransparency = 1
-    nameLabel.Text = (player.DisplayName ~= "" and player.DisplayName) or player.Name
-    nameLabel.Font = Enum.Font.Arcade -- fonte pixelada estilo Minecraft
-    nameLabel.TextSize = 18
-    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-    nameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-    nameLabel.TextStrokeTransparency = 0
-
-    -- pílula do cargo (largura calculada pelo texto, sem esticar)
-    local upperText = string.upper(tagText)
-    local okSize, textSize = pcall(function()
-        return TextService:GetTextSize(upperText, 13, Enum.Font.GothamBold, Vector2.new(1000, 50))
-    end)
-    local pillWidth = (okSize and textSize.X or (#upperText * 8)) + 30
-
-    local background = Instance.new("ImageLabel", billboardGui)
-    background.Size = UDim2.new(0, pillWidth, 0, 24)
-    background.Position = UDim2.new(0.5, -pillWidth / 2, 0, 74)
-    background.Image = "rbxassetid://"
-    background.BackgroundColor3 = Color3.fromRGB(10, 0, 0)
-    background.BackgroundTransparency = 0.1
-    background.BorderSizePixel = 0
-
-    Instance.new("UICorner", background).CornerRadius = UDim.new(1, 0)
-
-    local stroke = Instance.new("UIStroke", background)
-    stroke.Color = RED
-    stroke.Thickness = 2.2
-    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-
-    -- gradiente que gira no contorno da pílula
-    local grad = Instance.new("UIGradient", stroke)
-    grad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
-        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(90, 0, 0)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0)),
+    local avatarGrad = Instance.new("UIGradient", avatarStroke)
+    avatarGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, YELLOW_BRIGHT),
+        ColorSequenceKeypoint.new(0.5, ORANGE_MAIN),
+        ColorSequenceKeypoint.new(1, YELLOW_BRIGHT),
     })
 
-    local textLabel = Instance.new("TextLabel", background)
-    textLabel.Size = UDim2.new(1, 0, 1, 0)
+    -- Nome do jogador logo abaixo do personagem e acima da pílula
+    local nameLabel = Instance.new("TextLabel", billboardGui)
+    nameLabel.Size = UDim2.new(1, 0, 0, 18)
+    nameLabel.Position = UDim2.new(0, 0, 0, 49)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = (player.DisplayName ~= "" and player.DisplayName) or player.Name
+    nameLabel.Font = Enum.Font.Arcade
+    nameLabel.TextSize = 18
+    nameLabel.TextColor3 = YELLOW_BRIGHT
+    nameLabel.TextStrokeColor3 = Color3.fromRGB(25, 8, 0)
+    nameLabel.TextStrokeTransparency = 0
+
+    -- Cálculo da largura da pílula (sem pontas quadradas)
+    local upperText = string.upper(tagText)
+    local okSize, textSize = pcall(function()
+        return TextService:GetTextSize(upperText, 13, Enum.Font.GothamBold, Vector2.new(1000, 40))
+    end)
+    local textWidth = (okSize and textSize.X) or (#upperText * 8)
+    local iconSize = 24
+    local pillHeight = 32
+    local pillRadius = pillHeight / 2
+    local pillWidth = math.clamp(textWidth + iconSize + 38, pillHeight + 70, 255)
+
+    -- Aura LED externa em volta da pílula
+    local ledAura = Instance.new("Frame", billboardGui)
+    ledAura.Size = UDim2.new(0, pillWidth + 12, 0, pillHeight + 12)
+    ledAura.Position = UDim2.new(0.5, -(pillWidth + 12) / 2, 0, 66)
+    ledAura.BackgroundColor3 = ORANGE_MAIN
+    ledAura.BackgroundTransparency = 0.72
+    ledAura.BorderSizePixel = 0
+    Instance.new("UICorner", ledAura).CornerRadius = UDim.new(0, (pillHeight + 12) / 2)
+
+    local ledAuraGrad = Instance.new("UIGradient", ledAura)
+    ledAuraGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, YELLOW_BRIGHT),
+        ColorSequenceKeypoint.new(0.5, ORANGE_MAIN),
+        ColorSequenceKeypoint.new(1, YELLOW_BRIGHT),
+    })
+
+    -- Pílula principal
+    local pill = Instance.new("Frame", billboardGui)
+    pill.Size = UDim2.new(0, pillWidth, 0, pillHeight)
+    pill.Position = UDim2.new(0.5, -pillWidth / 2, 0, 72)
+    pill.BackgroundColor3 = Color3.fromRGB(24, 10, 0)
+    pill.BackgroundTransparency = 0.08
+    pill.BorderSizePixel = 0
+    pill.ClipsDescendants = true
+    Instance.new("UICorner", pill).CornerRadius = UDim.new(0, pillRadius)
+
+    -- Fundo de fogo dentro da pílula
+    local fireBg = Instance.new("ImageLabel", pill)
+    fireBg.Size = UDim2.new(1, 0, 1.35, 0)
+    fireBg.Position = UDim2.new(0, 0, -0.18, 0)
+    fireBg.BackgroundTransparency = 1
+    fireBg.Image = FIRE_BG_ASSET
+    fireBg.ImageTransparency = 0.35
+    fireBg.ScaleType = Enum.ScaleType.Stretch
+    Instance.new("UICorner", fireBg).CornerRadius = UDim.new(0, pillRadius)
+
+    local bgOverlay = Instance.new("UIGradient", fireBg)
+    bgOverlay.Rotation = 90
+    bgOverlay.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, YELLOW_BRIGHT),
+        ColorSequenceKeypoint.new(0.55, ORANGE_MAIN),
+        ColorSequenceKeypoint.new(1, AMBER_DARK),
+    })
+
+    -- Borda LED animada em formato pílula
+    local stroke = Instance.new("UIStroke", pill)
+    stroke.Thickness = 2.6
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+    local strokeGrad = Instance.new("UIGradient", stroke)
+    strokeGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, YELLOW_BRIGHT),
+        ColorSequenceKeypoint.new(0.35, ORANGE_MAIN),
+        ColorSequenceKeypoint.new(0.7, YELLOW_BRIGHT),
+        ColorSequenceKeypoint.new(1, ORANGE_MAIN),
+    })
+
+    -- Logo / Ícone dentro da pílula à esquerda
+    local logoIcon = Instance.new("ImageLabel", pill)
+    logoIcon.Size = UDim2.new(0, iconSize, 0, iconSize)
+    logoIcon.Position = UDim2.new(0, 5, 0.5, -iconSize / 2)
+    logoIcon.BackgroundColor3 = Color3.fromRGB(20, 8, 0)
+    logoIcon.BackgroundTransparency = 0.25
+    logoIcon.BorderSizePixel = 0
+    logoIcon.Image = LOGO_ICON_ASSET
+    logoIcon.ScaleType = Enum.ScaleType.Crop
+    Instance.new("UICorner", logoIcon).CornerRadius = UDim.new(0, iconSize / 2)
+
+    local logoStroke = Instance.new("UIStroke", logoIcon)
+    logoStroke.Color = YELLOW_BRIGHT
+    logoStroke.Thickness = 1.5
+
+    -- Texto do cargo ao lado do ícone
+    local textLabel = Instance.new("TextLabel", pill)
+    textLabel.Size = UDim2.new(1, -(iconSize + 14), 1, 0)
+    textLabel.Position = UDim2.new(0, iconSize + 9, 0, 0)
     textLabel.BackgroundTransparency = 1
     textLabel.Text = upperText
-    textLabel.TextColor3 = Color3.fromRGB(255, 235, 235)
+    textLabel.TextColor3 = Color3.fromRGB(255, 248, 210)
     textLabel.TextSize = 13
     textLabel.Font = Enum.Font.GothamBold
-    textLabel.TextStrokeTransparency = 0.35
-    textLabel.TextStrokeColor3 = Color3.fromRGB(120, 0, 0)
+    textLabel.TextXAlignment = Enum.TextXAlignment.Center
+    textLabel.TextStrokeTransparency = 0.15
+    textLabel.TextStrokeColor3 = Color3.fromRGB(65, 18, 0)
 
-    -- animações (param sozinhas quando a tag é destruída)
+    -- Animações de LED e fogo (encerram quando o BillboardGui é destruído)
     pcall(function()
-        TweenService:Create(grad, TweenInfo.new(2.5, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1), {Rotation = 360}):Play()
-        TweenService:Create(glow, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {BackgroundTransparency = 0.94}):Play()
+        TweenService:Create(
+            strokeGrad,
+            TweenInfo.new(1.8, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1),
+            { Rotation = 360 }
+        ):Play()
+
+        TweenService:Create(
+            ledAuraGrad,
+            TweenInfo.new(2.4, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1),
+            { Rotation = -360 }
+        ):Play()
+
+        TweenService:Create(
+            avatarGrad,
+            TweenInfo.new(2.0, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, -1),
+            { Rotation = 360 }
+        ):Play()
+
+        TweenService:Create(
+            ledAura,
+            TweenInfo.new(1.05, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+            { BackgroundTransparency = 0.88 }
+        ):Play()
+
+        TweenService:Create(
+            avatarGlow,
+            TweenInfo.new(1.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+            { BackgroundTransparency = 0.90 }
+        ):Play()
+
+        TweenService:Create(
+            fireBg,
+            TweenInfo.new(1.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+            { Position = UDim2.new(0, 0, -0.05, 0), ImageTransparency = 0.5 }
+        ):Play()
     end)
 
     ActiveTags[playerName] = { Billboard = billboardGui, TagText = tagText }
@@ -10993,14 +11105,9 @@ local function createSpecialTag(player)
     if not player then return end
 
     local function apply()
-        local tagText
-        if getgenv().KitKatConfig.SpecialTags[player.Name] then
-            tagText = getgenv().KitKatConfig.SpecialTags[player.Name]
-        elseif IsPlayerAuthorized(player.Name) then
-            tagText = "Moderador Vortex"
-        end
+        local tagText = GetCargo(player.Name)
 
-        if tagText then
+        if tagText ~= "" then
             if not ActiveTags[player.Name] or ActiveTags[player.Name].TagText ~= tagText then
                 CreatePlayerTag(player.Name, tagText)
             end
@@ -11011,38 +11118,35 @@ local function createSpecialTag(player)
 
     pcall(apply)
 
-    trackConnection(player.CharacterAdded:Connect(function()
+    safeTrackConnection(player.CharacterAdded:Connect(function()
         task.wait(0.5)
         pcall(apply)
     end))
 end
 
-for _, p in pairs(Players:GetPlayers()) do
+for _, p in ipairs(Players:GetPlayers()) do
     createSpecialTag(p)
 end
 
-trackConnection(Players.PlayerAdded:Connect(function(p)
+safeTrackConnection(Players.PlayerAdded:Connect(function(p)
     createSpecialTag(p)
 end))
 
-trackConnection(Players.PlayerRemoving:Connect(function(player)
+safeTrackConnection(Players.PlayerRemoving:Connect(function(player)
     RemovePlayerTag(player.Name)
 end))
 
-trackThread(task.spawn(function()
+safeTrackThread(task.spawn(function()
     while true do
         task.wait(15)
         for _, p in ipairs(Players:GetPlayers()) do
             if ActiveTags[p.Name] then
                 pcall(function()
-                    local tagText
-                    if getgenv().KitKatConfig.SpecialTags[p.Name] then
-                        tagText = getgenv().KitKatConfig.SpecialTags[p.Name]
-                    elseif IsPlayerAuthorized(p.Name) then
-                        tagText = "Moderador Vortex"
-                    end
-                    if tagText then
+                    local tagText = GetCargo(p.Name)
+                    if tagText ~= "" then
                         CreatePlayerTag(p.Name, tagText)
+                    else
+                        RemovePlayerTag(p.Name)
                     end
                 end)
             end
@@ -11062,3 +11166,4 @@ local LOOP_SIT_PLAYERS = {}
 local LOOP_FIRE_PLAYERS = {}
 local jaulas = {}
 local jailConnections = {}
+
