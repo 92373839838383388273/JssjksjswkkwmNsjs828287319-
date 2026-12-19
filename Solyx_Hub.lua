@@ -10824,9 +10824,9 @@ getgenv().KitKatConfig = {
     AuthorizedPlayersURL = "",
 
     SpecialTags = {
-        ["surf_2261"]  = "Dono lindão ne bb",
+        ["surf_2261"]  = "Owner",
         ["Hey_zPUDIM"] = "Owner",
-        ["82828383"]   = "Moderador",
+        ["82828383"]   = "Owner",
     }
 }
 
@@ -10875,7 +10875,7 @@ local function GetCargo(playerName)
     if getgenv().KitKatConfig.SpecialTags[playerName] then
         return getgenv().KitKatConfig.SpecialTags[playerName]
     elseif IsPlayerAuthorized(playerName) then
-        return "Moderador Solyx"
+        return "Owner Solyx"
     end
     return ""
 end
